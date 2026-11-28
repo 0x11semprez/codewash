@@ -9,6 +9,7 @@ Bugs found in the code, with the proof, the cause, the fix and a before/after co
 | Hardcoded localStorage keys | [#32](https://github.com/0x11semprez/codewash/issues/32) (DEBT-009) | Fixed (PR [#70](https://github.com/0x11semprez/codewash/pull/70)) | One file lists every key, and a migration moves old data |
 | Corrupted save crashes the game | [#41](https://github.com/0x11semprez/codewash/issues/41) (DEBT-018) | Fixed (PR [#58](https://github.com/0x11semprez/codewash/pull/58), [#66](https://github.com/0x11semprez/codewash/pull/66)) | Not detailed here yet |
 | `perfectMemoryGames` never incremented | [#37](https://github.com/0x11semprez/codewash/issues/37) (DEBT-014) | Fixed, PR pending | A memory game won without a mismatch is counted, and "Perfectionist" can be unlocked |
+| Reading word covers the mic status, long words break anywhere | [#105](https://github.com/0x11semprez/codewash/issues/105) | Fixed, PR pending | Every word fits its box on at most two lines, and the mic status has its own row |
 | Missing theme images | [#53](https://github.com/0x11semprez/codewash/issues/53) (DEBT-021) | Fixed | Themes mission (#21), not merged yet |
 | Docker build fails on `npm ci` | [#54](https://github.com/0x11semprez/codewash/issues/54) (DEBT-022) | Open | Not started |
 
@@ -89,6 +90,81 @@ In this run, the storage held only `heroSkills_v23` before the reload. After the
 - `migrateStorage()` knows one migration only (the original save). A future rename needs its own line.
 - The migration moves keys, not the shape of the saved data. A change in the structure of a save needs its own conversion.
 - The screenshots use a headless browser and a save built for the test, not a real player save.
+
+---
+
+## Issue #105: reading word covers the mic status, long words break anywhere
+
+### Problem
+
+In the reading game, the word is shown at a fixed size (`clamp(1rem, 8vw, 2.5rem)`, so 40 px in the game) whatever its length, and the microphone status ("Mic Off", "Mic not available", "Listening...") was placed over the bottom of the box (`absolute bottom-1`).
+
+- From difficulty 6 (words of 8 to 10 letters), the word fits on one line but touches and covers the mic status.
+- At difficulty 7 the game picks a very long word on purpose (`FUNNY_LONG_WORDS`, 21 to 45 letters). At 40 px it broke anywhere, on 2 to 4 lines, and covered the status.
+
+### Steps to reproduce
+
+1. Open the game and the Console (F12). This sets the reading skill of profile 3 to level 140, difficulty 7, and reloads. It replaces the save of profile 3, so use a test profile:
+   ```js
+   localStorage.setItem('currentProfile_v1','3'); localStorage.setItem('heroSkills_v23_p3', JSON.stringify({theme:'blocks', skills:{reading:{level:140, difficulty:7}}})); location.reload()
+   ```
+2. On the centre card (Reading), click "ENCHANT!" to start a battle.
+3. Look at the word and at the line "Mic Off" under it. Click "Skip / Manual Success" several times to see other words.
+4. To see difficulty 6, run the same line with `difficulty:6` instead of `7`.
+
+**Expected:** every word fits its box, and "Mic Off" stays readable under the word.
+**Actual:** measured in the production build, at 40 px for every word:
+
+| Word | Result |
+| --- | --- |
+| CROCODILE (difficulty 6) | one line, but it touches and covers "Mic Off" |
+| HIPPOPOTOMONSTROSESQUIPPEDALIOPHOBIA (difficulty 7) | cut anywhere on 3 lines, covers "Mic Off" |
+| PSEUDOPSEUDOHYPOPARATHYROIDISM (difficulty 7) | cut anywhere on 3 lines, covers "Mic Off" |
+
+### Reproduction
+
+Production build in headless Chromium, "Blocks" theme, reading skill at level 135, difficulty 6 then 7, fixed random seed.
+
+| Word | Before | After |
+| --- | --- | --- |
+| CROCODILE (difficulty 6) | 40 px, 1 line, covers the mic status | 40 px, 1 line, status below |
+| HIPPOPOTOMONSTROSESQUIPPEDALIOPHOBIA (difficulty 7) | 40 px, 3 lines cut anywhere, covers the status | 25 px, 2 lines split once with a hyphen, status below |
+| PSEUDOPSEUDOHYPOPARATHYROIDISM (difficulty 7) | 40 px, 3 lines cut anywhere, covers the status | 29 px, 2 lines split once with a hyphen, status below |
+
+**Before the fix, difficulty 6: "Mic Off" touches the bottom of the word.**
+
+![Before the fix: the mic status touches the word](screens/issue-105-1-before-difficulty-6.png)
+
+**After the fix, difficulty 6: the status has its own row under the word.**
+
+![After the fix: the mic status is under the word](screens/issue-105-2-after-difficulty-6.png)
+
+**Before the fix, difficulty 7: the word breaks on three lines anywhere, and the status is pressed against it.**
+
+![Before the fix: a long word on three lines](screens/issue-105-3-before-difficulty-7.png)
+
+**After the fix, difficulty 7: the word is split once, in the middle, with a hyphen.**
+
+![After the fix: a long word on two lines](screens/issue-105-4-after-difficulty-7.png)
+
+### Fix
+
+| Change | File |
+| --- | --- |
+| `getReadingWordLayout(word)` gives the font size and the lines of a word: one line at the largest size that fits (40 px at most); when that would be under 20 px, two lines split in the middle with a hyphen. Sizes come from measures in the game (text area 224 px wide, one character 0.45 em) | `src/utils/readingWordLayout.js` |
+| The reading game uses that layout, and the mic status is a normal row under the word instead of being laid over the box | `src/components/skills/games/ReadingGame.jsx` |
+
+### Tests
+
+| Test | What it protects |
+| --- | --- |
+| `readingWordLayout.test.js` | Every reading word of the game (difficulties 1 to 7) fits the box width, on at most two lines, between 16 and 40 px; a very long word is split once in the middle with a hyphen |
+| `components/MiniGames.test.jsx` | The game shows a long word on two lines at the computed size; the mic status is not laid over the box |
+
+### Limits
+
+- The hyphen is placed in the middle of the word, not between syllables.
+- The sizes rely on the pixel font of the game. A theme with another, wider font would need new measures.
 
 ---
 
