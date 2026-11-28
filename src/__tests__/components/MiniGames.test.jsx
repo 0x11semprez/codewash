@@ -8,6 +8,7 @@ import CleaningGame from '../../components/skills/games/CleaningGame';
 import MemoryGame from '../../components/skills/games/MemoryGame';
 import PatternGame from '../../components/skills/games/PatternGame';
 import { DIFFICULTY_CONTENT, THEME_CONFIG } from '../../constants/gameData';
+import { getReadingWordLayout } from '../../utils/readingWordLayout';
 
 vi.mock('../../services/soundManager', () => ({
     playClick: vi.fn(),
@@ -118,6 +119,21 @@ describe('ReadingGame', () => {
         expect(screen.getByText('SEE')).toBeInTheDocument();
         expect(screen.getByText('Mic Off')).toBeInTheDocument();
         expect(screen.getByText('Tap to Speak')).toBeInTheDocument();
+    });
+
+    it('shows a very long word on two lines, at a size that fits', () => {
+        const word = 'PNEUMONOULTRAMICROSCOPICSILICOVOLCANOCONIOSIS';
+        const { container } = renderReading({ challenge: { question: word, answer: word } });
+        const { lines, fontSize } = getReadingWordLayout(word);
+        const shown = container.querySelector('[data-reading-word]');
+        expect(shown.querySelectorAll('[data-line]')).toHaveLength(2);
+        expect(shown.textContent).toBe(lines.join(''));
+        expect(shown.style.fontSize).toBe(`${fontSize}px`);
+    });
+
+    it('keeps the mic state in its own row under the word, so the word never covers it', () => {
+        renderReading();
+        expect(screen.getByText('Mic Off').className).not.toContain('absolute');
     });
 
     it('shows "Listening..." while the mic is on', () => {

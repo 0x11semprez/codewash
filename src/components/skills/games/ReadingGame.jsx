@@ -3,6 +3,7 @@ import { Mic } from 'lucide-react';
 import { HOMOPHONES } from '../../../constants/gameData';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { isMicStatus, MIC_STATUS } from '../../../hooks/useVoiceRecognition';
+import { getReadingWordLayout } from '../../../utils/readingWordLayout';
 
 const MIN_SPOKEN_TEXT_LENGTH = 2;
 
@@ -31,26 +32,32 @@ const ReadingGame = ({ challenge, isListening, spokenText, onMicClick, onMathSub
     }, [spokenText, challenge?.answer]);
 
     const word = challenge?.question.replace('Write: ', '') || '';
+    const layout = getReadingWordLayout(word);
 
     return (
         <>
             <div
-                className={`flex-1 bg-black/40 rounded border-2 flex items-center justify-center mb-3 p-2 relative overflow-hidden w-full ${isReadingWrong ? 'border-red-500 bg-red-900/30 animate-shake' : 'border-[#555]'}`}
+                className={`flex-1 bg-black/40 rounded border-2 flex flex-col items-center justify-center mb-3 p-2 relative overflow-hidden w-full ${isReadingWrong ? 'border-red-500 bg-red-900/30 animate-shake' : 'border-[#555]'}`}
             >
                 <span
                     ref={readingWordRef}
+                    data-reading-word=""
                     className="text-white font-bold tracking-wider px-2"
                     style={{
-                        fontSize: 'clamp(1rem, 8vw, 2.5rem)',
+                        fontSize: `${layout.fontSize}px`,
                         maxWidth: '100%',
-                        wordBreak: 'break-word',
+                        whiteSpace: 'nowrap',
                         textAlign: 'center',
                         lineHeight: '1.2',
                     }}
                 >
-                    {word}
+                    {layout.lines.map((line) => (
+                        <span key={line} data-line="" className="block">
+                            {line}
+                        </span>
+                    ))}
                 </span>
-                <div className={`absolute bottom-1 text-xs ${isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}>
+                <div className={`mt-1 text-xs ${isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}>
                     {spokenText
                         ? isMicStatus(spokenText)
                             ? t(spokenText)
