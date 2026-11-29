@@ -97,6 +97,17 @@ In this run, the storage held only `heroSkills_v23` before the reload. After the
 
 The background music was started by `startBattle` only (`useBattle.js` calls `startBGM` from `useAudio`). On the main screen the game stayed silent, even after clicks, until the player launched a battle. Browsers refuse to play audio before a user gesture, but any click on the page is enough.
 
+### Steps to reproduce
+
+1. Open the game (or reload the page). Do not start any battle. Check that your computer volume is on and that the music volume in the settings is not 0.
+2. Click anywhere on the background of the main screen, or press a key. Wait a few seconds.
+3. Then click the action button of the centre card to start a battle.
+
+**Expected:** the music starts after the first click or key press, because that is the first moment a browser allows sound.
+**Actual:** nothing plays after step 2. The music starts only in step 3, with the first battle.
+
+Without any click, no music is expected: browsers block audio before a user gesture.
+
 ### Reproduction
 
 Production build in headless Chromium, new save. Every call to `play()` on an audio element is recorded. The page is loaded, then the background is clicked once (no battle).
