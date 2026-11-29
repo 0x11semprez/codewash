@@ -25,6 +25,27 @@ Only the bugs with a section below are documented in detail. Every figure and sc
 
 In the memory game, every pair found plays the theme's `match` sound. In the Spy theme, `public/assets/themes/spy/sounds/match.ogg` was a loud, continuous 5-second clip. Several pairs in a row stacked several copies of it.
 
+### Steps to reproduce
+
+1. Open the game, click the sparkles icon (top left) and choose the Spy theme (the dark city picture). Close the panel.
+2. Turn the carousel to the memory card ("MATCH!") and click it to start the game.
+3. Turn two cards that are the same, and listen to the sound after the pair is found. Find several pairs in a row.
+4. To check the length without listening, run this in the Console:
+   ```js
+   const a = new Audio('assets/themes/spy/sounds/match.ogg'); a.onloadedmetadata = () => console.log(a.duration)
+   ```
+
+**Expected:** a short sound, like the other themes (0.2 to 1 second).
+**Actual:** the sound lasts 5 seconds (the Console prints `5`), it is loud over the whole clip, and several pairs in a row overlap.
+
+| `match` sound | Duration |
+| --- | --- |
+| Spy | 5.00 s |
+| Space | 0.95 s |
+| Ocean | 0.70 s |
+| Idols | 0.28 s |
+| Blocks / Monsters | 0.19 s |
+
 ### Measures
 
 Durations read from the Ogg files, volumes measured with ffmpeg (`volumedetect`).
@@ -204,6 +225,44 @@ The game has three profiles, each with its own save. `handleSwitchProfile` (`src
 
 These values stayed those of the previous profile. The save effects then wrote them under the new profile, so its real save was overwritten.
 
+### Steps to reproduce
+
+Switching the border:
+
+1. Open the game in a browser and open the Console (F12). Paste, then press Enter (this sets a border on profile 1 and the default one on profile 3, and reloads the page):
+   ```js
+   localStorage.setItem('borderEffect_p1','lifestream'); localStorage.setItem('borderEffect_p3','solid'); location.reload()
+   ```
+2. Click the gear icon (top left) to open the settings, then click the "Player 3" card.
+3. Close the settings and click the sparkles icon (top left) to open "Themes & Cosmetics". Look at "Border effects".
+
+**Expected:** profile 3 shows its own border, "Default" (marked ACTIVE).
+**Actual:** "Lifestream" is marked ACTIVE, although the badge it needs is not earned on profile 3 (its tooltip says "Badge Required" and "Locked").
+
+Switching the stats:
+
+1. In the Console, give profile 1 some stats, then reload:
+   ```js
+   localStorage.setItem('heroSkills_v23_p1', JSON.stringify({skills:{}, stats:{totalMobsDefeated:42}})); location.reload()
+   ```
+2. Open the settings and click the "Player 3" card.
+3. In the Console, read the saved stats of profile 3:
+   ```js
+   JSON.parse(localStorage.getItem('heroSkills_v23_p3')).stats.totalMobsDefeated
+   ```
+
+**Expected:** `0`.
+**Actual:** `42` (the stats of profile 1 were saved under profile 3).
+
+Resetting a profile:
+
+1. Set a border on profile 1 as in the first scenario (profile 1 must be the open profile).
+2. Open the settings, click "DELETE PROFILE PROGRESS", type `DELETE` and confirm. The page reloads.
+3. Open "Themes & Cosmetics".
+
+**Expected:** the border is "Default" again.
+**Actual:** the border chosen before the reset is still active.
+
 ### Reproduction
 
 Profile 1 has the Emerald badge, the "Lifestream" border and 42 mobs defeated. Profile 3 has no badge, the default border and 0 mobs defeated. In the settings, switch from profile 1 to profile 3. Production build in headless Chromium, with saves built for the test.
@@ -266,6 +325,24 @@ Four of these tests failed before the fix (three for the switch, one for the res
 The skill cards have a fixed design size (300 x 600 px). On the main screen the centre card is drawn 1.1 times bigger, and during a battle it is zoomed 1.5 times (900 px high), whatever the window height. The page also grew with its content (`min-h-screen`), so the buttons placed at the bottom of the page (bug report, language, hearts) were pushed below the window.
 
 #97 already made the logo, the title and the carousel area follow the window height, but not the cards, so they still overflowed.
+
+### Steps to reproduce
+
+1. Open the game in a browser window whose page height is under about 1090 px. For example a 1366 x 768 window, or a 1080p screen with the browser tabs and bars (or the F12 panel docked at the bottom).
+2. Look at the main screen: the action button of the centre card ("ENCHANT!"), the hearts at the bottom, the language button (bottom left) and the bug report button (bottom right).
+3. Click the action button of the centre card to start a battle and look at the big battle card.
+
+**Expected:** every button is visible without scrolling, and the battle card fits the window.
+**Actual:** measured in the production build:
+
+| Window | Page height | Centre card button | Battle card |
+| --- | --- | --- | --- |
+| 1920 x 1080 | 1120 px | visible | fits |
+| 1536 x 730 | 812 px | cut (bottom at 790) | top at -85 px, cut |
+| 1366 x 768 | 846 px | cut (bottom at 812) | top at -66 px, cut |
+| 1280 x 720 | 804 px | cut (bottom at 785) | top at -90 px, cut |
+
+On the 1366 x 768 window the card also covers the title, and the bug report and language buttons are below the window.
 
 ### Reproduction
 
