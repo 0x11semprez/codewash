@@ -223,7 +223,7 @@ Each item links to its GitHub issue for full context and to the PR that addresse
 
 ### DEBT-002: GlobalStyles monolith [P2] [Done ✓]
 
-- **Issue:** [#25](https://github.com/0x11semprez/codewash/issues/25) — **PR:** [#65](https://github.com/0x11semprez/codewash/pull/65) (merged), `refactor/debt-002-css-modules`
+- **Issue:** [#25](https://github.com/0x11semprez/codewash/issues/25) — **PR:** [#65](https://github.com/0x11semprez/codewash/pull/65), [#95](https://github.com/0x11semprez/codewash/pull/95) (merged)
 - **Location:** one CSS module per component (`App.module.css`, `MobWithAura.module.css`, `AchievementToast.module.css`, `SkillCard.module.css`, `MemoryGame.module.css`, `ProfileCard.module.css`, `CosmeticsDrawer.module.css`) and `src/styles/borderEffects.module.css` (shared by `SkillCard` and `CosmeticsDrawer`). `src/styles/base.css` and `src/styles/animation-pause.css` stay global, loaded through `src/components/ui/GlobalStyles.css`.
 - **Smell:** Monolith. All CSS was in one `<style>` tag: animations, layouts, themes, aura effects. No scoping, no tree-shaking.
 - **Done:**
@@ -557,7 +557,7 @@ Low Impact    │ DEBT-018 ✓     │                 │ DEBT-004 ◐      │
 
 | # | Debt | Task | Status |
 |---|------|------|--------|
-| 17 | DEBT-002 | Break GlobalStyles into modules | Done ✓ — [#65](https://github.com/0x11semprez/codewash/pull/65) (merged), CSS modules in `refactor/debt-002-css-modules` |
+| 17 | DEBT-002 | Break GlobalStyles into modules | Done ✓ — [#65](https://github.com/0x11semprez/codewash/pull/65), [#95](https://github.com/0x11semprez/codewash/pull/95) (merged) |
 | 18 | DEBT-008 | Remove internal duplication | Done ✓ |
 | 19 | DEBT-011 | Refactor sound manager + audio pooling | Open |
 | 20 | DEBT-013 | Add error tracking | Done ✓ — [#83](https://github.com/0x11semprez/codewash/pull/83) (merged) |
@@ -572,7 +572,7 @@ Low Impact    │ DEBT-018 ✓     │                 │ DEBT-004 ◐      │
 | Debt | Issue | PR | Status |
 |------|-------|----|--------|
 | DEBT-001 | [#24](https://github.com/0x11semprez/codewash/issues/24) | [#45](https://github.com/0x11semprez/codewash/pull/45) (merged) | Done ✓ |
-| DEBT-002 | [#25](https://github.com/0x11semprez/codewash/issues/25) | [#65](https://github.com/0x11semprez/codewash/pull/65) (merged), pending | Done ✓ |
+| DEBT-002 | [#25](https://github.com/0x11semprez/codewash/issues/25) | [#65](https://github.com/0x11semprez/codewash/pull/65), [#95](https://github.com/0x11semprez/codewash/pull/95) (merged) | Done ✓ |
 | DEBT-003 | [#26](https://github.com/0x11semprez/codewash/issues/26) | [#48](https://github.com/0x11semprez/codewash/pull/48) (merged) | Done ✓ |
 | DEBT-004 | [#27](https://github.com/0x11semprez/codewash/issues/27) | commit `883e02f` (Epitech PR #43) | Partly done |
 | DEBT-005 | [#28](https://github.com/0x11semprez/codewash/issues/28) | [#3](https://github.com/0x11semprez/codewash/pull/3), [#4](https://github.com/0x11semprez/codewash/pull/4), [#6](https://github.com/0x11semprez/codewash/pull/6), [#46](https://github.com/0x11semprez/codewash/pull/46), [#80](https://github.com/0x11semprez/codewash/pull/80) (merged) | Done ✓ |

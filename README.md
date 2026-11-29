@@ -75,6 +75,7 @@ Start with [docs/SUBJECT_MAP.md](docs/SUBJECT_MAP.md). It lists every requiremen
 | Why the architecture is the way it is | [docs/adr/](docs/adr/) |
 | Branches, CI and team workflow | [docs/handover/development-plan.md](docs/handover/development-plan.md) |
 | Performance mission: loading screen, profiling, measurements | [docs/missions/performance.md](docs/missions/performance.md) |
+| Bug report: each bug with the steps to reproduce it, the cause, the fix and a before/after | [docs/bugs/Bugs.md](docs/bugs/Bugs.md) |
 | Bug reporting: form, transports, privacy | [docs/features/bug-reporting.md](docs/features/bug-reporting.md) |
 | Translation: add a language, plurals, game data | [docs/features/translation.md](docs/features/translation.md) |
 | Microphone and speech recognition | [docs/features/microphone.md](docs/features/microphone.md) |

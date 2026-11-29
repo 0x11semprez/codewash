@@ -7,12 +7,12 @@ Bugs found in the code, with the proof, the cause, the fix and a before/after co
 | Bug | Issue | Status | Outcome |
 | --- | --- | --- | --- |
 | Hardcoded localStorage keys | [#32](https://github.com/0x11semprez/codewash/issues/32) (DEBT-009) | Fixed (PR [#70](https://github.com/0x11semprez/codewash/pull/70)) | One file lists every key, and a migration moves old data |
-| Switching profile mixes two profiles | [#103](https://github.com/0x11semprez/codewash/issues/103) | Fixed, PR pending | Each profile keeps its own stats, border and border color |
+| Switching profile mixes two profiles | [#103](https://github.com/0x11semprez/codewash/issues/103) | Fixed (PR [#108](https://github.com/0x11semprez/codewash/pull/108)) | Each profile keeps its own stats, border and border color |
 | Corrupted save crashes the game | [#41](https://github.com/0x11semprez/codewash/issues/41) (DEBT-018) | Fixed (PR [#58](https://github.com/0x11semprez/codewash/pull/58), [#66](https://github.com/0x11semprez/codewash/pull/66)) | Not detailed here yet |
-| Bottom of the screen cut on short windows | [#104](https://github.com/0x11semprez/codewash/issues/104) | Fixed, PR pending | The page, the cards and the battle card fit the window height |
+| Bottom of the screen cut on short windows | [#104](https://github.com/0x11semprez/codewash/issues/104) | Fixed (PR [#109](https://github.com/0x11semprez/codewash/pull/109)) | The page, the cards and the battle card fit the window height |
 | `perfectMemoryGames` never incremented | [#37](https://github.com/0x11semprez/codewash/issues/37) (DEBT-014) | Fixed, PR pending | A memory game won without a mismatch is counted, and "Perfectionist" can be unlocked |
 | Missing theme images | [#53](https://github.com/0x11semprez/codewash/issues/53) (DEBT-021) | Fixed | Themes mission (#21), not merged yet |
-| Spy memory "match" sound lasts 5 seconds | [#106](https://github.com/0x11semprez/codewash/issues/106) | Fixed, PR pending | The sound lasts 0.6 s and is as loud as in the other themes |
+| Spy memory "match" sound lasts 5 seconds | [#106](https://github.com/0x11semprez/codewash/issues/106) | Fixed (PR [#110](https://github.com/0x11semprez/codewash/pull/110)) | The sound lasts 0.6 s and is as loud as in the other themes |
 | Docker build fails on `npm ci` | [#54](https://github.com/0x11semprez/codewash/issues/54) (DEBT-022) | Open | Not started |
 
 Only the bugs with a section below are documented in detail. Every figure and screenshot says how it was produced.
@@ -311,10 +311,9 @@ Four of these tests failed before the fix (three for the switch, one for the res
 
 ## Open work
 
-| Item | Notes |
-| --- | --- |
-| [#37](https://github.com/0x11semprez/codewash/issues/37) `perfectMemoryGames` never incremented | The "Perfectionist" achievement cannot be unlocked |
-| [#54](https://github.com/0x11semprez/codewash/issues/54) Docker build fails | `@testing-library/jest-dom` 8 wanted Vitest 5. Fixed: version 7.0.1 and a Docker build step in CI |
+No bug of this report is still open. The two bugs that were listed here, [#37](https://github.com/0x11semprez/codewash/issues/37) and [#54](https://github.com/0x11semprez/codewash/issues/54), are fixed (PR [#82](https://github.com/0x11semprez/codewash/pull/82) and [#81](https://github.com/0x11semprez/codewash/pull/81)).
+
+One problem is known but not reproduced: a mob picture sometimes shows the broken-image placeholder (a box with a package icon and the creature name). It was seen on a real machine, not in the tests, and it is not tracked in an issue yet.
 
 ---
 
