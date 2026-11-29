@@ -84,6 +84,9 @@ Links to pull requests point to this repository. Work done before the move from 
 
 ### Fixed
 
+- Switching profile no longer mixes two profiles: the stats, the border and its color are reloaded with the profile, and a profile that is reset also loses its border. Before, the border and the stats of the previous profile were shown and saved under the new one. [#103](https://github.com/0x11semprez/codewash/issues/103), [#108](https://github.com/0x11semprez/codewash/pull/108)
+- The skill cards and the battle card scale with the window height, and the page is exactly as high as the window, so the buttons at the bottom stay visible on short windows. [#104](https://github.com/0x11semprez/codewash/issues/104), [#109](https://github.com/0x11semprez/codewash/pull/109)
+- The Spy memory "match" sound lasts 0.6 s instead of 5 s. A test keeps the match and mismatch sounds of every theme under one second. [#106](https://github.com/0x11semprez/codewash/issues/106), [#110](https://github.com/0x11semprez/codewash/pull/110)
 - Aura CSS animations on mob sprites now pause when the player is not in battle, reducing GPU paint work on the main carousel screen. [#101](https://github.com/0x11semprez/codewash/pull/101)
 - The reading game shows every microphone status in the game language. `useVoiceRecognition` now stores dictionary keys instead of English strings, and a "permission denied" or "not available" message no longer flashes red as a wrong word. Recognition stays in English (`en-US`) on purpose: the reading words are English, and a French recognizer would never match them (ADR-012, [microphone.md](docs/features/microphone.md)).
 - The Docker image builds again. `@testing-library/jest-dom` 8 wanted Vitest 5, so `npm ci` failed. Version 7.0.1 works with Vitest 3, so no install flag is needed anymore. CI now builds the image on every pull request, and `.dockerignore` keeps local files out of it (DEBT-022). [#54](https://github.com/0x11semprez/codewash/issues/54)
